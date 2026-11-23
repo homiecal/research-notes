@@ -1,0 +1,26 @@
+---
+title: "Investigating SegRap2025"
+date: 2026-11-23
+toc: true
+---
+
+## Introduction
+
+SegRap2025 is a medical image segmentation challenge
+focused on radiotherapy planning.
+
+In this article, I investigate the benchmark methods,
+reproduce selected experiments, and examine model
+failure modes.
+
+## Experimental setup
+
+I use nnU-Net as a baseline.
+
+## Results
+
+Results will go here.
+
+## Discussion
+
+Discussion will go here.

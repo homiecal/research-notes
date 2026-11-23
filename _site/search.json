@@ -1,0 +1,58 @@
+[
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
+  },
+  {
+    "objectID": "posts/segrap2025.html",
+    "href": "posts/segrap2025.html",
+    "title": "Investigating SegRap2025",
+    "section": "",
+    "text": "SegRap2025 is a medical image segmentation challenge focused on radiotherapy planning.\nIn this article, I investigate the benchmark methods, reproduce selected experiments, and examine model failure modes."
+  },
+  {
+    "objectID": "posts/segrap2025.html#introduction",
+    "href": "posts/segrap2025.html#introduction",
+    "title": "Investigating SegRap2025",
+    "section": "",
+    "text": "SegRap2025 is a medical image segmentation challenge focused on radiotherapy planning.\nIn this article, I investigate the benchmark methods, reproduce selected experiments, and examine model failure modes."
+  },
+  {
+    "objectID": "posts/segrap2025.html#experimental-setup",
+    "href": "posts/segrap2025.html#experimental-setup",
+    "title": "Investigating SegRap2025",
+    "section": "Experimental setup",
+    "text": "Experimental setup\nI use nnU-Net as a baseline."
+  },
+  {
+    "objectID": "posts/segrap2025.html#results",
+    "href": "posts/segrap2025.html#results",
+    "title": "Investigating SegRap2025",
+    "section": "Results",
+    "text": "Results\nResults will go here."
+  },
+  {
+    "objectID": "posts/segrap2025.html#discussion",
+    "href": "posts/segrap2025.html#discussion",
+    "title": "Investigating SegRap2025",
+    "section": "Discussion",
+    "text": "Discussion\nDiscussion will go here."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Research Notes",
+    "section": "",
+    "text": "Technical notes and experiments in machine learning, medical imaging, and statistical modelling."
+  },
+  {
+    "objectID": "index.html#articles",
+    "href": "index.html#articles",
+    "title": "Research Notes",
+    "section": "Articles",
+    "text": "Articles\n\nSegRap2025: Benchmark Reproduction"
+  }
+]

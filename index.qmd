@@ -1,0 +1,10 @@
+---
+title: "Research Notes"
+---
+
+Technical notes and experiments in machine learning,
+medical imaging, and statistical modelling.
+
+## Articles
+
+- [SegRap2025: Benchmark Reproduction](posts/segrap2025.qmd)
