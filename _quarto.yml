@@ -1,5 +1,8 @@
 project:
   type: website
+  resources:
+    - posts/training_curves.html
+    - posts/model_results.html
 
 website:
   title: "Research Notes"

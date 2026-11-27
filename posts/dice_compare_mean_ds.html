@@ -1,0 +1,167 @@
+<style>
+.dice-comparison {
+    font-family: inherit;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+.dice-comparison h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+}
+
+.dice-comparison .subtitle {
+    font-size: 0.85rem;
+    opacity: 0.65;
+    margin-bottom: 24px;
+}
+
+.dice-comparison .metric {
+    margin-bottom: 18px;
+}
+
+.dice-comparison .metric-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    gap: 12px;
+}
+
+.dice-comparison .value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.dice-comparison .positive {
+    color: #27865d;
+}
+
+.dice-comparison .negative {
+    color: #c65a50;
+}
+
+.dice-comparison .track {
+    position: relative;
+    height: 14px;
+    background: rgba(128, 128, 128, 0.08);
+    border-radius: 3px;
+}
+
+.dice-comparison .track::after {
+    content: "";
+    position: absolute;
+    left: 35%;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    background: rgba(128, 128, 128, 0.6);
+}
+
+.dice-comparison .bar {
+    position: absolute;
+    height: 100%;
+    border-radius: 2px;
+    width: calc(var(--magnitude) * 13%);
+}
+
+.dice-comparison .bar.positive {
+    left: 35%;
+    background: #27865d;
+}
+
+.dice-comparison .bar.negative {
+    right: 65%;
+    background: #c65a50;
+}
+
+.dice-comparison .separator {
+    border-top: 1px dashed rgba(128, 128, 128, 0.35);
+    margin: 24px 0;
+}
+
+.dice-comparison .footnote {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    opacity: 0.65;
+    margin: 24px 0 0;
+}
+</style>
+
+<div class="dice-comparison">
+
+    <h4>Changes in Dice relative to the respective baselines</h4>
+
+    <div class="subtitle">
+        Percentage points — different evaluation sets,
+        so not directly comparable.
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            <span>Shorter training without mirroring</span>
+            <span class="value positive">+4.59</span>
+        </div>
+        <div class="track">
+            <div class="bar positive"
+                 style="--magnitude: 4.59;"></div>
+        </div>
+    </div>
+
+    <div class="separator"></div>
+
+    <div class="metric">
+        <div class="metric-label">
+            <span>Modality experts</span>
+            <span class="value positive">+0.08</span>
+        </div>
+        <div class="track">
+            <div class="bar positive"
+                 style="--magnitude: 0.08;"></div>
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            <span>OAR pre-training</span>
+            <span class="value negative">−0.06</span>
+        </div>
+        <div class="track">
+            <div class="bar negative"
+                 style="--magnitude: 0.06;"></div>
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            <span>RGConv – decoder</span>
+            <span class="value negative">−0.60</span>
+        </div>
+        <div class="track">
+            <div class="bar negative"
+                 style="--magnitude: 0.60;"></div>
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            <span>RGConv – encoder</span>
+            <span class="value negative">−2.07</span>
+        </div>
+        <div class="track">
+            <div class="bar negative"
+                 style="--magnitude: 2.07;"></div>
+        </div>
+    </div>
+
+    <p class="footnote">
+        Shorter training without mirroring: Dataset008 fold 1 validation.
+        Other experiments: unweighted mean Dice difference
+        across the internal holdout and four external cohorts.
+    </p>
+
+</div>
