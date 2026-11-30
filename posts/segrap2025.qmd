@@ -179,7 +179,7 @@ The winning solution designed a custom architecture called BLU-Net which uses a 
 
 ### OAR pre-training
 
-The OAR pre-training used the model and training parameters provided by the baseline nnU-Net and the pre-processing parameters provided by the dataset fingerprint of the training data. The exception being, the number of training iterations which was kept to 250k for OAR due to the high number of classes in my pre-training set (56).
+The OAR pre-training used the model and training parameters provided by the baseline nnU-Net and the pre-processing parameters provided by the dataset fingerprint of the training data. The exception being, the number of training iterations which was kept to 250k for OAR due to the high number of classes in the pre-training set (56).
 
 ### Mixed modality experts
 
@@ -189,7 +189,7 @@ There is no standard or optimal way to train separate modality experts, and so t
 
 ### Core comparisons
 
-@tbl-core-results shows the scores and lets you switch to differences from the revised ResEnc M baseline.
+@tbl-core-results reports the evaluation metrics for each experimental configuration across all datasets.
 
 **RGConv inspired implementation:** Performs worse, in both encoder and decoder versions across all metrics. Even with various adaptations to the HorNet block, training still wasn't as stable as the nnU-Net. As noted, this is unlikely represent the exact implementation of the winning teams BLU-Net, but it does evidence that in these conditions, a specific architecture change did not yield better estimates.
 

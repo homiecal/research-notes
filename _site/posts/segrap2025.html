@@ -443,7 +443,7 @@ Figure&nbsp;2: Training and validation loss for the two ResEnc M runs on Dataset
 </section>
 <section id="oar-pre-training" class="level3">
 <h3 class="anchored" data-anchor-id="oar-pre-training">OAR pre-training</h3>
-<p>The OAR pre-training used the model and training parameters provided by the baseline nnU-Net and the pre-processing parameters provided by the dataset fingerprint of the training data. The exception being, the number of training iterations which was kept to 250k for OAR due to the high number of classes in my pre-training set (56).</p>
+<p>The OAR pre-training used the model and training parameters provided by the baseline nnU-Net and the pre-processing parameters provided by the dataset fingerprint of the training data. The exception being, the number of training iterations which was kept to 250k for OAR due to the high number of classes in the pre-training set (56).</p>
 </section>
 <section id="mixed-modality-experts" class="level3">
 <h3 class="anchored" data-anchor-id="mixed-modality-experts">Mixed modality experts</h3>
@@ -454,7 +454,7 @@ Figure&nbsp;2: Training and validation loss for the two ResEnc M runs on Dataset
 <h2 class="anchored" data-anchor-id="results-and-discussion">Results and discussion</h2>
 <section id="core-comparisons" class="level3">
 <h3 class="anchored" data-anchor-id="core-comparisons">Core comparisons</h3>
-<p><a href="#tbl-core-results" class="quarto-xref">Table&nbsp;2</a> shows the scores and lets you switch to differences from the revised ResEnc M baseline.</p>
+<p><a href="#tbl-core-results" class="quarto-xref">Table&nbsp;2</a> shows the metric scores of all models across all datasets.</p>
 <p><strong>RGConv inspired implementation:</strong> Performs worse, in both encoder and decoder versions across all metrics. Even with various adaptations to the HorNet block, training still wasn’t as stable as the nnU-Net. As noted, this is unlikely represent the exact implementation of the winning teams BLU-Net, but it does evidence that in these conditions, a specific architecture change did not yield better estimates.</p>
 <p><strong>OAR pre-training:</strong> Under the specific training schedule, supervised OAR pre-training does not yield any substantial improvements.</p>
 <p><strong>Mixed modality experts:</strong> This specific implementation of separate models for the modalities yielded the best DSC (though incredibly minor) in the majority of datasets, and results were comparable against other ResEnc variations for the surface distance metrics. Interestingly, the one dataset where mixed modality expert was outperformed by the ResEnc M baseline and OAR Pre-trained, was the NC external cohort.</p>
