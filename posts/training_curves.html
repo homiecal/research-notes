@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResEnc M loss curves</title>
+<style>
+  :root {
+    color-scheme: light;
+    --white: #fff;
+    --ink: #212529;
+    --muted: #52606b;
+    --line: #dee2e6;
+    --accent: #245c77;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--white); color: var(--ink); }
+  figure {
+    width: 100%; margin: 0; padding: clamp(9px, 2vw, 16px);
+    background: var(--white); border: 1px solid var(--line); border-radius: 8px;
+  }
+  header { margin-bottom: 8px; }
+  h1 { font-size: 1.12rem; line-height: 1.25; font-weight: 700; margin: 0 0 3px; }
+  p { margin: 0; color: var(--muted); font-size: .89rem; }
+  .controls, .smoother, .zoom, .legend { display: flex; align-items: center; flex-wrap: wrap; }
+  .controls { gap: 7px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  button { font: inherit; font-size: .87rem; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .switch, .zoom { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; }
+  .switch button, .zoom button { background: transparent; border: 0; padding: 6px 10px; }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: #fff; border-radius: 5px; }
+  .zoom { margin-left: auto; }
+  .zoom button + button { border-left: 1px solid var(--line); }
+  .zoom button:disabled { opacity: .4; cursor: default; }
+  .smoother { gap: 7px; font-size: .87rem; }
+  .smoother input { width: clamp(75px, 13vw, 128px); margin: 0; accent-color: var(--accent); }
+  output { min-width: 3ch; font-variant-numeric: tabular-nums; }
+  .plot { position: relative; }
+  canvas { width: 100%; height: clamp(215px, 37vw, 280px); display: block; touch-action: pan-y; }
+  .tip {
+    position: absolute; top: 13px; max-width: 100%; pointer-events: none;
+    background: var(--white); border: 1px solid var(--line); border-radius: 7px;
+    padding: 8px 10px; box-shadow: 0 3px 12px #2125291c; font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip strong { display: block; margin-bottom: 3px; }
+  .tip div { color: var(--muted); }
+  .legend { gap: 5px 10px; margin: 5px 0 11px; }
+  .legend button {
+    display: inline-flex; align-items: center; gap: 7px; text-align: left;
+    min-width: 0; max-width: 100%; padding: 4px 8px; background: var(--white);
+    border: 1px solid var(--line); border-radius: 5px; overflow-wrap: anywhere;
+  }
+  .legend button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+  .legend button[aria-pressed="false"] .swatch { opacity: .4; }
+  .swatch { display: inline-block; width: 17px; height: 0; border-top: 3px solid var(--series); flex-shrink: 0; }
+  figcaption { padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  .status { position: absolute; top: 48%; width: 100%; text-align: center; pointer-events: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 540px) {
+    .zoom { margin-left: 0; }
+    .controls { gap: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+<figure aria-labelledby="title">
+  <header>
+    <h1 id="title">ResEnc M loss curves</h1>
+    <p>Internal Cohort · Fold 1 · 3d_fullres</p>
+  </header>
+  <div class="controls">
+    <div class="switch" role="group" aria-label="Loss metric">
+      <button type="button" data-metric="2" aria-pressed="true">Validation loss</button>
+      <button type="button" data-metric="1" aria-pressed="false">Training loss</button>
+    </div>
+    <div class="smoother">
+      <label for="smoothing">EMA smoothing</label>
+      <input id="smoothing" type="range" min="0" max="99" value="90">
+      <output for="smoothing" id="weight">0.90</output>
+    </div>
+    <div class="zoom" role="group" aria-label="Epoch zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </div>
+  <div class="plot">
+    <canvas id="chart" tabindex="0" role="img" aria-label="Validation loss by epoch"
+      aria-describedby="guide">Loss curves by epoch.</canvas>
+    <div class="tip" id="tip" hidden></div>
+    <p class="status" id="empty" hidden>Select a trainer to show its curve.</p>
+    <span class="sr-only" id="readout" aria-live="polite"></span>
+  </div>
+  <div id="legend" class="legend" role="group" aria-label="Trainer runs"></div>
+  <noscript><p>Enable JavaScript to view the chart.</p></noscript>
+</figure>
+<script id="loss-data" src="data/training_loss_fold1.js"></script>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const canvas = byId('chart');
+const context = canvas.getContext('2d');
+const slider = byId('smoothing');
+const tip = byId('tip');
+const lossButtons = [...document.querySelectorAll('[data-metric]')];
+if (typeof trainingLossRuns === 'undefined') {
+  byId('empty').textContent = 'Loss data could not be loaded.';
+  byId('empty').hidden = false;
+  throw new Error('Missing fold 1 loss data');
+}
+
+const lineStyles = [
+  {color: '#245c77', dash: [], swatch: 'solid'},
+  {color: '#a64e22', dash: [6, 3], swatch: 'dashed'},
+  {color: '#236e55', dash: [2, 3], swatch: 'dotted'}
+];
+const runs = trainingLossRuns.map((run, index) => ({
+  ...run, ...lineStyles[index % lineStyles.length], visible: true,
+  byEpoch: new Map(run.points.map((point, i) => [point[0], i]))
+}));
+
+const first = Math.min(...runs.map(run => run.points[0][0]));
+const last = Math.max(...runs.map(run => run.points.at(-1)[0]));
+const fullSpan = last - first;
+const minimumSpan = 12;
+let from = first, to = last, metric = 2, weight = 0.90;
+let hover = null, drag = null, frame = 0, box;
+
+for (const run of runs) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-pressed', 'true');
+  button.title = run.name + ' · ' + run.points.length + ' epochs';
+  const swatch = document.createElement('span');
+  swatch.className = 'swatch';
+  swatch.style.setProperty('--series', run.color);
+  swatch.style.borderTopStyle = run.swatch;
+  swatch.setAttribute('aria-hidden', 'true');
+  button.append(swatch, run.name);
+  button.addEventListener('click', () => {
+    run.visible = !run.visible;
+    button.setAttribute('aria-pressed', String(run.visible));
+    drawSoon();
+  });
+  byId('legend').append(button);
+}
+
+function updateAverage() {
+  for (const run of runs) {
+    let previous = run.points[0][metric];
+    run.average = run.points.map(point => {
+      previous = weight * previous + (1 - weight) * point[metric];
+      return previous;
+    });
+  }
+  drawSoon();
+}
+
+function drawSoon() {
+  if (!frame) frame = requestAnimationFrame(draw);
+}
+
+function tickStep(span, target) {
+  const approximate = span / target;
+  const magnitude = 10 ** Math.floor(Math.log10(approximate));
+  return ([1, 2, 2.5, 5, 10].find(step => step >= approximate / magnitude) || 10) * magnitude;
+}
+
+function draw() {
+  frame = 0;
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const pixelRatio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+  const left = 57, right = width - 12, top = 14, bottom = height - 45;
+  box = { left, right, top, bottom };
+  const visible = runs.filter(run => run.visible);
+  const lines = visible.length ? visible : runs;
+  let low = Infinity, high = -Infinity;
+  for (const run of lines) {
+    for (let i = 0; i < run.points.length; i++) {
+      const [epoch] = run.points[i];
+      if (epoch < Math.floor(from) || epoch > Math.ceil(to)) continue;
+      low = Math.min(low, run.points[i][metric], run.average[i]);
+      high = Math.max(high, run.points[i][metric], run.average[i]);
+    }
+  }
+  if (!Number.isFinite(low)) {
+    low = -1;
+    high = 0;
+  }
+  const pad = Math.max((high - low) * .045, .001);
+  const step = tickStep(high - low + 2 * pad, 6);
+  const yMin = Math.floor((low - pad) / step) * step;
+  const yMax = Math.ceil((high + pad) / step) * step;
+  const x = epoch => left + (epoch - from) / (to - from) * (right - left);
+  const y = value => bottom - (value - yMin) / (yMax - yMin) * (bottom - top);
+  let decimals = 0;
+  while (Math.abs(Number(step.toFixed(decimals)) - step) > step * 1e-8) decimals++;
+  const axisFormat = new Intl.NumberFormat('en', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+  context.font = '11px system-ui, sans-serif';
+  context.textBaseline = 'middle';
+  context.textAlign = 'right';
+  context.fillStyle = '#52606b';
+  for (let i = Math.round(yMin / step); i <= Math.round(yMax / step); i++) {
+    const value = i * step;
+    context.strokeStyle = i === 0 ? '#afb7ac' : '#e6e8e0';
+    segment(left, y(value), right, y(value));
+    context.fillText(axisFormat.format(value).replace('-', '−'), left - 7, y(value));
+  }
+
+  const epochStep = Math.max(1, Math.ceil(tickStep(to - from, width < 460 ? 4 : 7)));
+  context.textAlign = 'center';
+  context.strokeStyle = '#afb7ac';
+  segment(left, top, left, bottom);
+  segment(left, bottom, right, bottom);
+  for (let epoch = Math.ceil(from / epochStep) * epochStep; epoch <= to; epoch += epochStep) {
+    segment(x(epoch), bottom, x(epoch), bottom + 4);
+    context.fillText(String(epoch), x(epoch), bottom + 14);
+  }
+  context.font = '600 11px system-ui, sans-serif';
+  context.fillText('Epoch', (left + right) / 2, height - 8);
+  context.save();
+  context.translate(8, (top + bottom) / 2);
+  context.rotate(-Math.PI / 2);
+  context.fillText(metric === 1 ? 'Training loss' : 'Validation loss', 0, 0);
+  context.restore();
+
+  context.save();
+  context.beginPath();
+  context.rect(left, top, right - left, bottom - top);
+  context.clip();
+  context.lineJoin = 'round';
+  for (const run of visible) {
+    if (weight > 0) trace(run, x, y, false, .24, 1);
+  }
+  for (const run of visible) trace(run, x, y, weight > 0, 1, 2);
+  context.restore();
+  byId('empty').hidden = Boolean(visible.length);
+  drawHover(visible, x, y, width);
+  byId('zoom-in').disabled = to - from <= minimumSpan + .001;
+  byId('zoom-out').disabled = to - from >= fullSpan - .001;
+  byId('reset').disabled = byId('zoom-out').disabled;
+}
+
+function segment(x1, y1, x2, y2) {
+  context.beginPath();
+  context.moveTo(x1, y1);
+  context.lineTo(x2, y2);
+  context.stroke();
+}
+
+function trace(run, x, y, smoothed, opacity, lineWidth) {
+  context.beginPath();
+  let previous = -Infinity;
+  for (let i = 0; i < run.points.length; i++) {
+    const point = run.points[i];
+    const epoch = point[0];
+    if (epoch < Math.floor(from) - 1 || epoch > Math.ceil(to) + 1) continue;
+    const yPosition = y(smoothed ? run.average[i] : point[metric]);
+    if (epoch === previous + 1) context.lineTo(x(epoch), yPosition);
+    else context.moveTo(x(epoch), yPosition);
+    previous = epoch;
+  }
+  context.strokeStyle = run.color;
+  context.lineWidth = lineWidth;
+  context.globalAlpha = opacity;
+  context.setLineDash(run.dash);
+  context.stroke();
+}
+
+function drawHover(visible, x, y, width) {
+  tip.hidden = true;
+  if (hover === null || hover < from || hover > to || !visible.length) return;
+  const cursor = x(hover);
+  context.strokeStyle = '#717c75';
+  context.setLineDash([3, 4]);
+  segment(cursor, box.top, cursor, box.bottom);
+  context.setLineDash([]);
+  const heading = document.createElement('strong');
+  heading.textContent = 'Epoch ' + hover;
+  tip.replaceChildren(heading);
+  for (const run of visible) {
+    const index = run.byEpoch.get(hover);
+    const row = document.createElement('div');
+    if (index === undefined) {
+      row.textContent = run.name + ' · outside run';
+    } else {
+      const raw = run.points[index][metric];
+      const average = run.average[index];
+      row.textContent = run.name + ' · ' + raw.toFixed(4) + ' raw' +
+        (weight > 0 ? ' · ' + average.toFixed(4) + ' EMA' : '');
+      context.fillStyle = run.color;
+      context.beginPath();
+      context.arc(cursor, y(weight > 0 ? average : raw), 3.4, 0, 2 * Math.PI);
+      context.fill();
+    }
+    tip.append(row);
+  }
+  tip.hidden = false;
+  const left = cursor + tip.offsetWidth + 16 <= width ? cursor + 10 : cursor - tip.offsetWidth - 10;
+  tip.style.left = Math.max(0, left) + 'px';
+  if (document.activeElement === canvas) byId('readout').textContent = tip.innerText;
+}
+
+function setView(start, span) {
+  from = Math.max(first, Math.min(last - span, start));
+  to = from + span;
+  hover = null;
+  drawSoon();
+}
+
+function zoom(factor) {
+  const span = Math.max(minimumSpan, Math.min(fullSpan, (to - from) * factor));
+  const anchor = hover ?? (from + to) / 2;
+  const fraction = (anchor - from) / (to - from);
+  setView(anchor - fraction * span, span);
+}
+
+function plotPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  return { x, within: x >= box.left && x <= box.right && y >= box.top && y <= box.bottom };
+}
+
+lossButtons.forEach(button => button.addEventListener('click', () => {
+  metric = Number(button.dataset.metric);
+  lossButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  canvas.setAttribute('aria-label', button.textContent + ' by epoch');
+  updateAverage();
+}));
+slider.addEventListener('input', () => {
+  weight = Number(slider.value) / 100;
+  byId('weight').value = weight.toFixed(2);
+  slider.setAttribute('aria-valuetext', weight === 0 ? '0, raw loss' : weight.toFixed(2));
+  updateAverage();
+});
+slider.setAttribute('aria-valuetext', '0.90');
+
+byId('zoom-in').addEventListener('click', () => zoom(.5));
+byId('zoom-out').addEventListener('click', () => zoom(2));
+byId('reset').addEventListener('click', () => setView(first, fullSpan));
+canvas.addEventListener('pointerdown', event => {
+  if (!box || !plotPosition(event).within || event.button !== 0 || to - from >= fullSpan) return;
+  drag = { x: event.clientX, from, span: to - from };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (!box) return;
+  if (drag) {
+    setView(drag.from - (event.clientX - drag.x) * drag.span / (box.right - box.left), drag.span);
+    return;
+  }
+  const { x, within } = plotPosition(event);
+  hover = within ? Math.max(Math.ceil(from), Math.min(Math.floor(to),
+    Math.round(from + (x - box.left) / (box.right - box.left) * (to - from)))) : null;
+  drawSoon();
+});
+canvas.addEventListener('pointerleave', () => { hover = null; drawSoon(); });
+canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('lostpointercapture', () => { drag = null; });
+canvas.addEventListener('click', event => {
+  if (event.pointerType === 'touch' && box && plotPosition(event).within) {
+    const { x } = plotPosition(event);
+    hover = Math.max(Math.ceil(from), Math.min(Math.floor(to),
+      Math.round(from + (x - box.left) / (box.right - box.left) * (to - from))));
+    drawSoon();
+  }
+});
+canvas.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    hover = null;
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    const direction = event.key === 'ArrowRight' ? 1 : -1;
+    if (event.shiftKey) {
+      setView(from + direction * (to - from) / 4, to - from);
+    } else {
+      const initial = direction === 1 ? Math.ceil(from) - 1 : Math.floor(to) + 1;
+      hover = Math.max(Math.ceil(from), Math.min(Math.floor(to), (hover ?? initial) + direction));
+    }
+  } else if (event.key === '+' || event.key === '-') {
+    zoom(event.key === '+' ? .5 : 2);
+  } else {
+    return;
+  }
+  event.preventDefault();
+  drawSoon();
+});
+canvas.addEventListener('blur', () => { hover = null; drawSoon(); });
+
+new ResizeObserver(drawSoon).observe(canvas);
+updateAverage();
+</script>
+<script>
+  if (parent !== window) {
+    const figure = document.querySelector('figure');
+    new ResizeObserver(() => {
+      parent.postMessage({ figure: 'loss', height: Math.ceil(figure.getBoundingClientRect().height) + 1 }, '*');
+    }).observe(figure);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmentation model results</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #fff;
+    --ink: #212529;
+    --muted: #52606b;
+    --line: #dee2e6;
+    --accent: #276ca3;
+    --green: #19633e;
+    --red: #9c3529;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--surface); }
+  figure {
+    width: 100%; margin: 0; padding: clamp(8px, 1.6vw, 17px);
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  header { margin-bottom: 8px; }
+  h1 { font-size: 1.12rem; line-height: 1.25; font-weight: 700; margin: 0; }
+  .switch {
+    appearance: none; width: 34px; height: 20px; margin: 0 6px 0 0;
+    position: relative; vertical-align: middle; cursor: pointer;
+    border: 1px solid #747f76; border-radius: 12px; background: #e9ecef;
+  }
+  .switch::before {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    border-radius: 50%; background: #52606b;
+  }
+  .switch:checked { background: var(--accent); border-color: var(--accent); }
+  .switch:checked::before { left: 16px; background: #fff; }
+  .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label { font-weight: 600; font-size: .86rem; vertical-align: middle; cursor: pointer; }
+  .table-wrap { margin: 9px 0 8px; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  th, td { padding: 5px 2px; border-bottom: 1px solid var(--line); text-align: right; font-size: .8rem; }
+  td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  thead th { background: #f1f4f7; }
+  thead tr:nth-child(2) th { color: var(--muted); white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #f8f9fa; }
+  th[scope="row"], .model-heading { padding-inline: 6px; text-align: left; overflow-wrap: anywhere; }
+  th[scope="row"] { font-weight: 600; }
+  thead th[scope="colgroup"] { text-align: center; }
+  .model-column { width: 17%; }
+  .group-start { border-left: 1px solid var(--line); }
+  .better { color: var(--green); font-weight: 650; }
+  .worse { color: var(--red); font-weight: 650; }
+  .neutral, figcaption { color: var(--muted); }
+  figcaption { font-size: .78rem; }
+  .delta, .compact-results { display: none; }
+  .switch:checked ~ .table-wrap .score,
+  .switch:checked ~ figcaption .score { display: none; }
+  .switch:checked ~ .table-wrap .delta,
+  .switch:checked ~ figcaption .delta { display: inline; }
+  .compact-results table + table { margin-top: 8px; }
+  .compact-results caption {
+    caption-side: top; text-align: center; font-size: .88rem; font-weight: 650; padding-block: 4px;
+  }
+  .compact-results .model-column { width: 29%; }
+  @media (max-width: 819px) {
+    .wide-results { display: none; }
+    .compact-results { display: block; }
+  }
+  @media (max-width: 390px) {
+    th, td { font-size: .74rem; padding-inline: 1px; }
+    th[scope="row"], .model-heading { padding-inline: 3px; }
+  }
+  @media (forced-colors: active) {
+    .switch { appearance: auto; }
+    .switch::before { content: none; }
+  }
+</style>
+</head>
+<body>
+<figure aria-labelledby="results-title">
+  <header><h1 id="results-title">Segmentation model results</h1></header>
+  <input class="switch" id="compare" type="checkbox" role="switch" aria-controls="results-tables">
+  <label for="compare">Show differences vs ResEnc M</label>
+  <div class="table-wrap" id="results-tables">
+    <table class="wide-results" id="results-table" aria-labelledby="results-title">
+      <colgroup><col class="model-column"></colgroup><colgroup span="5"></colgroup><colgroup span="5"></colgroup><colgroup span="5"></colgroup>
+      <thead>
+        <tr><th scope="col" class="model-heading" rowspan="2">Model</th><th scope="colgroup" colspan="5" class="group-start">Dice (%) ↑</th><th scope="colgroup" colspan="5" class="group-start">HD95 (mm) ↓</th><th scope="colgroup" colspan="5" class="group-start">NSD (%) ↑</th></tr>
+        <tr><th scope="col" class="group-start">Int.</th><th scope="col">Ext. 1</th><th scope="col">Ext. 2</th><th scope="col">Ext. 3</th><th scope="col">Ext. 4</th><th scope="col" class="group-start">Int.</th><th scope="col">Ext. 1</th><th scope="col">Ext. 2</th><th scope="col">Ext. 3</th><th scope="col">Ext. 4</th><th scope="col" class="group-start">Int.</th><th scope="col">Ext. 1</th><th scope="col">Ext. 2</th><th scope="col">Ext. 3</th><th scope="col">Ext. 4</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">ResEnc M (improved baseline)</th>
+          <td class="group-start"><span class="score">84.75</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">83.00</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">81.93</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">84.60</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">83.14</span><span class="delta neutral">0.00</span></td>
+          <td class="group-start"><span class="score">4.36</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">4.95</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score"><strong>4.62</strong></span><span class="delta neutral">0.00</span></td>
+          <td><span class="score"><strong>4.30</strong></span><span class="delta neutral">0.00</span></td>
+          <td><span class="score"><strong>4.41</strong></span><span class="delta neutral">0.00</span></td>
+          <td class="group-start"><span class="score">84.00</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">78.58</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">79.66</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">86.12</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score"><strong>82.37</strong></span><span class="delta neutral">0.00</span></td>
+        </tr>
+        <tr>
+          <th scope="row">ResEnc M – Pretrained</th>
+          <td class="group-start"><span class="score">84.74</span><span class="delta worse">−0.01</span></td>
+          <td><span class="score">83.06</span><span class="delta better">+0.06</span></td>
+          <td><span class="score"><strong>81.98</strong></span><span class="delta better">+0.05</span></td>
+          <td><span class="score">84.45</span><span class="delta worse">−0.15</span></td>
+          <td><span class="score">82.88</span><span class="delta worse">−0.26</span></td>
+          <td class="group-start"><span class="score">4.35</span><span class="delta better">−0.01</span></td>
+          <td><span class="score"><strong>4.94</strong></span><span class="delta better">−0.01</span></td>
+          <td><span class="score">4.74</span><span class="delta worse">+0.12</span></td>
+          <td><span class="score">4.49</span><span class="delta worse">+0.19</span></td>
+          <td><span class="score">4.48</span><span class="delta worse">+0.07</span></td>
+          <td class="group-start"><span class="score">84.10</span><span class="delta better">+0.10</span></td>
+          <td><span class="score"><strong>78.96</strong></span><span class="delta better">+0.38</span></td>
+          <td><span class="score"><strong>80.02</strong></span><span class="delta better">+0.36</span></td>
+          <td><span class="score">85.85</span><span class="delta worse">−0.27</span></td>
+          <td><span class="score">81.41</span><span class="delta worse">−0.96</span></td>
+        </tr>
+        <tr>
+          <th scope="row">ResEnc M – Modality experts</th>
+          <td class="group-start"><span class="score"><strong>84.87</strong></span><span class="delta better">+0.12</span></td>
+          <td><span class="score"><strong>83.08</strong></span><span class="delta better">+0.08</span></td>
+          <td><span class="score">81.84</span><span class="delta worse">−0.09</span></td>
+          <td><span class="score"><strong>84.82</strong></span><span class="delta better">+0.22</span></td>
+          <td><span class="score"><strong>83.20</strong></span><span class="delta better">+0.06</span></td>
+          <td class="group-start"><span class="score"><strong>4.27</strong></span><span class="delta better">−0.09</span></td>
+          <td><span class="score">4.95</span><span class="delta neutral">0.00</span></td>
+          <td><span class="score">4.65</span><span class="delta worse">+0.03</span></td>
+          <td><span class="score">4.33</span><span class="delta worse">+0.03</span></td>
+          <td><span class="score">4.47</span><span class="delta worse">+0.06</span></td>
+          <td class="group-start"><span class="score"><strong>84.15</strong></span><span class="delta better">+0.15</span></td>
+          <td><span class="score">78.71</span><span class="delta better">+0.13</span></td>
+          <td><span class="score">79.43</span><span class="delta worse">−0.23</span></td>
+          <td><span class="score"><strong>86.28</strong></span><span class="delta better">+0.16</span></td>
+          <td><span class="score">82.31</span><span class="delta worse">−0.06</span></td>
+        </tr>
+        <tr>
+          <th scope="row">RGConv - encoder only</th>
+          <td class="group-start"><span class="score">82.71</span><span class="delta worse">−2.09</span></td>
+          <td><span class="score">81.09</span><span class="delta worse">−1.91</span></td>
+          <td><span class="score">79.91</span><span class="delta worse">−2.02</span></td>
+          <td><span class="score">82.12</span><span class="delta worse">−2.37</span></td>
+          <td><span class="score">81.29</span><span class="delta worse">−1.80</span></td>
+          <td class="group-start"><span class="score">5.54</span><span class="delta worse">+1.24</span></td>
+          <td><span class="score">5.91</span><span class="delta worse">+0.97</span></td>
+          <td><span class="score">5.89</span><span class="delta worse">+1.29</span></td>
+          <td><span class="score">5.79</span><span class="delta worse">+1.46</span></td>
+          <td><span class="score">6.16</span><span class="delta worse">+1.66</span></td>
+          <td class="group-start"><span class="score">80.39</span><span class="delta worse">−3.80</span></td>
+          <td><span class="score">75.11</span><span class="delta worse">−3.49</span></td>
+          <td><span class="score">75.85</span><span class="delta worse">−3.66</span></td>
+          <td><span class="score">82.12</span><span class="delta worse">−3.82</span></td>
+          <td><span class="score">78.78</span><span class="delta worse">−3.46</span></td>
+        </tr>
+        <tr>
+          <th scope="row">RGConv - decoder only</th>
+          <td class="group-start"><span class="score">84.09</span><span class="delta worse">−0.66</span></td>
+          <td><span class="score">82.52</span><span class="delta worse">−0.48</span></td>
+          <td><span class="score">81.25</span><span class="delta worse">−0.68</span></td>
+          <td><span class="score">84.11</span><span class="delta worse">−0.49</span></td>
+          <td><span class="score">82.45</span><span class="delta worse">−0.69</span></td>
+          <td class="group-start"><span class="score">4.86</span><span class="delta worse">+0.50</span></td>
+          <td><span class="score">5.43</span><span class="delta worse">+0.48</span></td>
+          <td><span class="score">5.11</span><span class="delta worse">+0.49</span></td>
+          <td><span class="score">4.79</span><span class="delta worse">+0.49</span></td>
+          <td><span class="score">5.03</span><span class="delta worse">+0.62</span></td>
+          <td class="group-start"><span class="score">82.66</span><span class="delta worse">−1.34</span></td>
+          <td><span class="score">77.46</span><span class="delta worse">−1.12</span></td>
+          <td><span class="score">78.19</span><span class="delta worse">−1.47</span></td>
+          <td><span class="score">85.04</span><span class="delta worse">−1.08</span></td>
+          <td><span class="score">81.23</span><span class="delta worse">−1.14</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="compact-results">
+      <table>
+        <caption>Dice (%) ↑</caption>
+        <colgroup><col class="model-column"><col span="5"></colgroup>
+        <thead><tr><th scope="col" class="model-heading">Model</th><th scope="col">Int.</th><th scope="col">Ext. 1</th><th scope="col">Ext. 2</th><th scope="col">Ext. 3</th><th scope="col">Ext. 4</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ResEnc M</th><td class="group-start"><span class="score">84.75</span><span class="delta neutral">0.00</span></td><td><span class="score">83.00</span><span class="delta neutral">0.00</span></td><td><span class="score">81.93</span><span class="delta neutral">0.00</span></td><td><span class="score">84.60</span><span class="delta neutral">0.00</span></td><td><span class="score">83.14</span><span class="delta neutral">0.00</span></td></tr>
+          <tr><th scope="row">ResEnc M – Pretrained</th><td class="group-start"><span class="score">84.74</span><span class="delta worse">−0.01</span></td><td><span class="score">83.06</span><span class="delta better">+0.06</span></td><td><span class="score"><strong>81.98</strong></span><span class="delta better">+0.05</span></td><td><span class="score">84.45</span><span class="delta worse">−0.15</span></td><td><span class="score">82.88</span><span class="delta worse">−0.26</span></td></tr>
+          <tr><th scope="row">ResEnc M – Modality experts</th><td class="group-start"><span class="score"><strong>84.87</strong></span><span class="delta better">+0.12</span></td><td><span class="score"><strong>83.08</strong></span><span class="delta better">+0.08</span></td><td><span class="score">81.84</span><span class="delta worse">−0.09</span></td><td><span class="score"><strong>84.82</strong></span><span class="delta better">+0.22</span></td><td><span class="score"><strong>83.20</strong></span><span class="delta better">+0.06</span></td></tr>
+          <tr><th scope="row">RGConv - encoder only</th><td class="group-start"><span class="score">82.71</span><span class="delta worse">−2.09</span></td><td><span class="score">81.09</span><span class="delta worse">−1.91</span></td><td><span class="score">79.91</span><span class="delta worse">−2.02</span></td><td><span class="score">82.12</span><span class="delta worse">−2.37</span></td><td><span class="score">81.29</span><span class="delta worse">−1.80</span></td></tr>
+          <tr><th scope="row">RGConv - decoder only</th><td class="group-start"><span class="score">84.09</span><span class="delta worse">−0.66</span></td><td><span class="score">82.52</span><span class="delta worse">−0.48</span></td><td><span class="score">81.25</span><span class="delta worse">−0.68</span></td><td><span class="score">84.11</span><span class="delta worse">−0.49</span></td><td><span class="score">82.45</span><span class="delta worse">−0.69</span></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <caption>HD95 (mm) ↓</caption>
+        <colgroup><col class="model-column"><col span="5"></colgroup>
+        <thead><tr><th scope="col" class="model-heading">Model</th><th scope="col">Int.</th><th scope="col">Ext. 1</th><th scope="col">Ext. 2</th><th scope="col">Ext. 3</th><th scope="col">Ext. 4</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ResEnc M</th><td class="group-start"><span class="score">4.36</span><span class="delta neutral">0.00</span></td><td><span class="score">4.95</span><span class="delta neutral">0.00</span></td><td><span class="score"><strong>4.62</strong></span><span class="delta neutral">0.00</span></td><td><span class="score"><strong>4.30</strong></span><span class="delta neutral">0.00</span></td><td><span class="score"><strong>4.41</strong></span><span class="delta neutral">0.00</span></td></tr>
+          <tr><th scope="row">ResEnc M – Pretrained</th><td class="group-start"><span class="score">4.35</span><span class="delta better">−0.01</span></td><td><span class="score"><strong>4.94</strong></span><span class="delta better">−0.01</span></td><td><span class="score">4.74</span><span class="delta worse">+0.12</span></td><td><span class="score">4.49</span><span class="delta worse">+0.19</span></td><td><span class="score">4.48</span><span class="delta worse">+0.07</span></td></tr>
+          <tr><th scope="row">ResEnc M – Modality experts</th><td class="group-start"><span class="score"><strong>4.27</strong></span><span class="delta better">−0.09</span></td><td><span class="score">4.95</span><span class="delta neutral">0.00</span></td><td><span class="score">4.65</span><span class="delta worse">+0.03</span></td><td><span class="score">4.33</span><span class="delta worse">+0.03</span></td><td><span class="score">4.47</span><span class="delta worse">+0.06</span></td></tr>
+          <tr><th scope="row">RGConv - encoder only</th><td class="group-start"><span class="score">5.54</span><span class="delta worse">+1.24</span></td><td><span class="score">5.91</span><span class="delta worse">+0.97</span></td><td><span class="score">5.89</span><span class="delta worse">+1.29</span></td><td><span class="score">5.79</span><span class="delta worse">+1.46</span></td><td><span class="score">6.16</span><span class="delta worse">+1.66</span></td></tr>
+          <tr><th scope="row">RGConv - decoder only</th><td class="group-start"><span class="score">4.86</span><span class="delta worse">+0.50</span></td><td><span class="score">5.43</span><span class="delta worse">+0.48</span></td><td><span class="score">5.11</span><span class="delta worse">+0.49</span></td><td><span class="score">4.79</span><span class="delta worse">+0.49</span></td><td><span class="score">5.03</span><span class="delta worse">+0.62</span></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <caption>NSD (%) ↑</caption>
+        <colgroup><col class="model-column"><col span="5"></colgroup>
+        <thead><tr><th scope="col" class="model-heading">Model</th><th scope="col">Int.</th><th scope="col">Ext. 1</th><th scope="col">Ext. 2</th><th scope="col">Ext. 3</th><th scope="col">Ext. 4</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ResEnc M</th><td class="group-start"><span class="score">84.00</span><span class="delta neutral">0.00</span></td><td><span class="score">78.58</span><span class="delta neutral">0.00</span></td><td><span class="score">79.66</span><span class="delta neutral">0.00</span></td><td><span class="score">86.12</span><span class="delta neutral">0.00</span></td><td><span class="score"><strong>82.37</strong></span><span class="delta neutral">0.00</span></td></tr>
+          <tr><th scope="row">ResEnc M – Pretrained</th><td class="group-start"><span class="score">84.10</span><span class="delta better">+0.10</span></td><td><span class="score"><strong>78.96</strong></span><span class="delta better">+0.38</span></td><td><span class="score"><strong>80.02</strong></span><span class="delta better">+0.36</span></td><td><span class="score">85.85</span><span class="delta worse">−0.27</span></td><td><span class="score">81.41</span><span class="delta worse">−0.96</span></td></tr>
+          <tr><th scope="row">ResEnc M – Modality experts</th><td class="group-start"><span class="score"><strong>84.15</strong></span><span class="delta better">+0.15</span></td><td><span class="score">78.71</span><span class="delta better">+0.13</span></td><td><span class="score">79.43</span><span class="delta worse">−0.23</span></td><td><span class="score"><strong>86.28</strong></span><span class="delta better">+0.16</span></td><td><span class="score">82.31</span><span class="delta worse">−0.06</span></td></tr>
+          <tr><th scope="row">RGConv - encoder only</th><td class="group-start"><span class="score">80.39</span><span class="delta worse">−3.80</span></td><td><span class="score">75.11</span><span class="delta worse">−3.49</span></td><td><span class="score">75.85</span><span class="delta worse">−3.66</span></td><td><span class="score">82.12</span><span class="delta worse">−3.82</span></td><td><span class="score">78.78</span><span class="delta worse">−3.46</span></td></tr>
+          <tr><th scope="row">RGConv - decoder only</th><td class="group-start"><span class="score">82.66</span><span class="delta worse">−1.34</span></td><td><span class="score">77.46</span><span class="delta worse">−1.12</span></td><td><span class="score">78.19</span><span class="delta worse">−1.47</span></td><td><span class="score">85.04</span><span class="delta worse">−1.08</span></td><td><span class="score">81.23</span><span class="delta worse">−1.14</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <figcaption>
+    Int. = internal holdout. Ext. 1–4 = external datasets.
+    The residual RGConv encoder row uses area-weighted NSD at 2 mm. Its differences use ResEnc M predictions rescored with the same evaluator.
+    <span class="score">Bold marks the best score in each column.</span>
+    <span class="delta">Differences are in percentage points for Dice and NSD, and in millimetres for HD95.
+      Green marks an improvement and red marks a decline. Lower HD95 is better.</span>
+  </figcaption>
+</figure>
+<script>
+  if (parent !== window) {
+    const figure = document.querySelector('figure');
+    new ResizeObserver(() => {
+      parent.postMessage({ figure: 'results', height: Math.ceil(figure.getBoundingClientRect().height) + 1 }, '*');
+    }).observe(figure);
+  }
+</script>
+</body>
+</html>
